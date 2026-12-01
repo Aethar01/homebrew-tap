@@ -1,8 +1,8 @@
 class Roke < Formula
   desc "Quiet todo list and Kanban board for the terminal"
   homepage "https://github.com/Aethar01/roke"
-  url "https://github.com/Aethar01/roke/archive/refs/tags/v0.5.0.tar.gz"
-  sha256 "3a110032fbba7bb09eee10d7ede3dc350d87d22e047e9b1a70a4cde69420fa48"
+  url "https://github.com/Aethar01/roke/archive/refs/tags/v0.5.1.tar.gz"
+  sha256 "1b7498b9dbd8bda61616cdf3ab21f687c845656ef3053487f44af43a0ebfc035"
 
   depends_on "rust" => :build
 
