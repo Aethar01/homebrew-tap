@@ -1,9 +1,9 @@
 cask "onon" do
   arch arm: "arm64", intel: "amd64"
 
-  version "0.14.20"
-  sha256 arm:   "cf95648021a079fb802da4ee2b1f1608b2231dacecf62eaac5442375ffc4de13",
-         intel: "7a7a85e5ace1b3bea7b98724008fd4c6853c925f05489437c8d2b247157546f1"
+  version "0.14.21"
+  sha256 arm:   "acb7161eacb59fb02fbc556ddf16e396cff618ddac1fee29c64e49a77158d839",
+         intel: "c3302e4e62cd8f73d459b4102599532c9c65766dae610b3ba964f39a5636790e"
 
   url "https://github.com/Aethar01/onon/releases/download/#{version}/onon-#{version}-darwin-#{arch}.dmg"
   name "onon"
