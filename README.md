@@ -50,12 +50,26 @@ In a `Brewfile`:
 brew "aethar01/tap/roke"
 ```
 
+Install osskil (local speech-to-text for Apple Silicon macOS):
+
+```sh
+brew install --cask aethar01/tap/osskil
+```
+
+In a `Brewfile`:
+
+```ruby
+tap "aethar01/tap"
+cask "osskil"
+```
+
 ## Updates
 
 - `.github/workflows/update.yml` checks for a new onon release every hour, or straight away when the onon release workflow triggers it.
 - `.github/workflows/update-roke.yml` checks for a new roke release every hour, or straight away when the roke release workflow triggers it.
+- `.github/workflows/update-osskil.yml` checks for a new osskil release every hour, or straight away when the osskil release workflow triggers it.
 
-Both update versions and checksums, audit and test-install, then push to `main`.
+All update versions and checksums, audit and test-install, then push to `main`.
 
 ## Documentation
 

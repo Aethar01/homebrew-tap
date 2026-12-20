@@ -32,6 +32,28 @@ jobs:
       - name: Uninstall cask
         run: brew uninstall --cask aethar01/tap/onon
 
+  cask-osskil:
+    runs-on: macos-26
+    permissions:
+      contents: read
+    steps:
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Audit cask
+        run: brew audit --cask --strict aethar01/tap/osskil
+
+      - name: Install cask
+        run: brew install --cask aethar01/tap/osskil
+
+      - name: Verify app installation
+        run: test -d "/Applications/Osskil.app"
+
+      - name: Uninstall cask
+        run: brew uninstall --cask aethar01/tap/osskil
+
   formula:
     strategy:
       matrix:

@@ -1,0 +1,100 @@
+name: Update osskil cask
+
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+  repository_dispatch:
+    types:
+      - osskil-release
+
+concurrency:
+  group: update-osskil
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.latest.outputs.tag }}
+      version: ${{ steps.latest.outputs.version }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Compare the cask with the latest release
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest_tag="$(gh api repos/Aethar01/osskil/releases/latest --jq .tag_name)"
+          latest_version="${latest_tag#v}"
+          current="$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/osskil.rb)"
+          echo "Cask is at ${current}, latest release is ${latest_version} (${latest_tag})"
+          if [ -n "$latest_version" ] && [ "$latest_version" != "$current" ]; then
+            echo "tag=${latest_tag}" >> "$GITHUB_OUTPUT"
+            echo "version=${latest_version}" >> "$GITHUB_OUTPUT"
+          fi
+
+  update:
+    needs: check
+    if: needs.check.outputs.version != ''
+    runs-on: macos-26
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.check.outputs.tag }}
+      VERSION: ${{ needs.check.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Homebrew
+        uses: Homebrew/actions/setup-homebrew@main
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up git
+        uses: Homebrew/actions/git-user-config@main
+
+      - name: Update version and checksum
+        run: |
+          sha="$(gh api "repos/Aethar01/osskil/releases/tags/${TAG}" \
+            --jq '.assets[] | select(.name == "Osskil-arm64.dmg") | .digest' |
+            sed 's/^sha256://')"
+          if [ -z "$sha" ]; then
+            echo "Release ${TAG} is missing Osskil-arm64.dmg or its digest" >&2
+            exit 1
+          fi
+
+          sed -i '' -E \
+            -e "s/^  version \".*\"$/  version \"${VERSION}\"/" \
+            -e "s/^  sha256 \"[0-9a-f]{64}\"$/  sha256 \"${sha}\"/" \
+            Casks/osskil.rb
+          git diff
+
+          tapped="$(brew info --cask --json=v2 aethar01/tap/osskil | jq -r '.casks[0].version')"
+          if [ "$tapped" != "$VERSION" ]; then
+            echo "Homebrew sees osskil ${tapped}, not the edited ${VERSION}" >&2
+            exit 1
+          fi
+
+      - name: Audit cask
+        run: brew audit --cask --strict aethar01/tap/osskil
+
+      - name: Install cask
+        run: brew install --cask aethar01/tap/osskil
+
+      - name: Verify app installation
+        run: test -d "/Applications/Osskil.app"
+
+      - name: Uninstall cask
+        run: brew uninstall --cask aethar01/tap/osskil
+
+      - name: Push the update
+        run: |
+          git commit -am "Update osskil to version ${VERSION}"
+          git push origin HEAD:main
