@@ -12,6 +12,11 @@ cask "osskil" do
     strategy :github_latest
   end
 
+  postflight_steps do
+    run "/usr/bin/xattr",
+        args: ["-dr", "com.apple.quarantine", "{{appdir}}/Osskil.app"]
+  end
+
   auto_updates true
   depends_on arch: :arm64
   depends_on macos: :sonoma
