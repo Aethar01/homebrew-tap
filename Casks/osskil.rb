@@ -1,6 +1,6 @@
 cask "osskil" do
-  version "0.1.0"
-  sha256 "fab8646186464ceff8ca553b948645e83b9e7bcdee5f3febd8fe44d53a8c9a03"
+  version "0.2.0"
+  sha256 "c6a7ab3406031493d2893432146e3d0f0666ed77d05d7813584aa17c2ebb72ce"
 
   url "https://github.com/Aethar01/osskil/releases/download/v#{version}/Osskil-arm64.dmg"
   name "Osskil"
