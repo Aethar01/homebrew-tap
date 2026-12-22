@@ -1,6 +1,6 @@
 cask "onon" do
-  version "0.14.21"
-  sha256 "acb7161eacb59fb02fbc556ddf16e396cff618ddac1fee29c64e49a77158d839"
+  version "0.14.22"
+  sha256 "c65c6c7e953f9bd84ce00911dffa88115b540af4052c706ff73bf27f64cb5665"
 
   url "https://github.com/Aethar01/onon/releases/download/#{version}/onon-#{version}-darwin-arm64.dmg"
   name "onon"
