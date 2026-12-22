@@ -8,10 +8,7 @@ on:
 
 jobs:
   cask:
-    strategy:
-      matrix:
-        os: [macos-15-intel, macos-26]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
@@ -57,9 +54,8 @@ jobs:
   formula:
     strategy:
       matrix:
-        os: [macos-15-intel, macos-26]
         formula: [faster, roke]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     permissions:
       contents: read
     steps:

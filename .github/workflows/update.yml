@@ -59,22 +59,17 @@ jobs:
       - name: Update version and checksums
         run: |
           # GitHub publishes a sha256 digest for every release asset.
-          digest() {
-            gh api "repos/Aethar01/onon/releases/tags/${VERSION}" \
-              --jq ".assets[] | select(.name == \"onon-${VERSION}-darwin-$1.dmg\") | .digest" |
-              sed 's/^sha256://'
-          }
-          arm="$(digest arm64)"
-          intel="$(digest amd64)"
-          if [ -z "$arm" ] || [ -z "$intel" ]; then
-            echo "Release ${VERSION} is missing a macOS DMG or its digest" >&2
+          sha256="$(gh api "repos/Aethar01/onon/releases/tags/${VERSION}" \
+            --jq ".assets[] | select(.name == \"onon-${VERSION}-darwin-arm64.dmg\") | .digest" |
+            sed 's/^sha256://')"
+          if [ -z "$sha256" ]; then
+            echo "Release ${VERSION} is missing the macOS DMG or its digest" >&2
             exit 1
           fi
 
           sed -i '' -E \
             -e "s/^  version \".*\"$/  version \"${VERSION}\"/" \
-            -e "s/(arm: +)\"[0-9a-f]{64}\"/\1\"${arm}\"/" \
-            -e "s/(intel: +)\"[0-9a-f]{64}\"/\1\"${intel}\"/" \
+            -e "s/^  sha256 \"[0-9a-f]{64}\"$/  sha256 \"${sha256}\"/" \
             Casks/onon.rb
           git diff
 
