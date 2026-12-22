@@ -8,10 +8,7 @@ on:
 
 jobs:
   cask:
-    strategy:
-      matrix:
-        os: [macos-15-intel, macos-26]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-26
     permissions:
       contents: read
     steps:
